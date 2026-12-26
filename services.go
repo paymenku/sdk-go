@@ -328,6 +328,24 @@ type QrisPayService struct {
 	client *Client
 }
 
+// Query membaca QR tanpa memotong saldo dan tanpa membayar.
+func (s *QrisPayService) Query(
+	ctx context.Context,
+	input QrisPayQueryInput,
+	opts ...RequestOption,
+) (*QrisPayPreview, error) {
+	env, err := s.client.do(ctx, http.MethodPost, "/qris/pay/query", nil, input, opts...)
+	if err != nil {
+		return nil, err
+	}
+
+	data, err := decodeData[QrisPayPreview](env)
+	if err != nil {
+		return nil, err
+	}
+	return &data, nil
+}
+
 // Pay membayar QRIS memakai saldo tersedia (hanya kunci live).
 // Respons awal berstatus processing; status final dikirim lewat callback
 // atau dibaca dengan Get.

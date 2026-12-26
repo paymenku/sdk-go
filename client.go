@@ -17,7 +17,7 @@ const (
 	// DefaultBaseURL adalah base URL API Paymenku.
 	DefaultBaseURL = "https://paymenku.com/api/v1"
 	// Version adalah versi SDK.
-	Version = "0.2.0"
+	Version = "0.3.0"
 )
 
 // Client adalah klien API Paymenku.

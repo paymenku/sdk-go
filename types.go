@@ -257,3 +257,22 @@ type QrisPayOrder struct {
 	ReceiptURL          *string `json:"receipt_url"`
 	CreatedAt           string  `json:"created_at"`
 }
+
+// QrisPayQueryInput adalah permintaan baca QR tanpa membayar.
+type QrisPayQueryInput struct {
+	QRString string `json:"qr_string"`
+	Amount   int64  `json:"amount,omitempty"`
+}
+
+// QrisPayPreview adalah hasil baca QR sebelum membayar.
+type QrisPayPreview struct {
+	MerchantName     *string `json:"merchant_name"`
+	MerchantLocation *string `json:"merchant_location"`
+	AcquirerName     *string `json:"acquirer_name"`
+	QRType           string  `json:"qr_type"`
+	Amount           *string `json:"amount"`
+	Fee              *string `json:"fee"`
+	Total            *string `json:"total"`
+	AmountRequired   bool    `json:"amount_required"`
+	QRAlreadyUsed    bool    `json:"qr_already_used"`
+}

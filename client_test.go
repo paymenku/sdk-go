@@ -267,6 +267,29 @@ func TestPaymentLinksAndWallet(t *testing.T) {
 	}
 }
 
+func TestQrisPayQuery(t *testing.T) {
+	client, requests := newTestClient(t, 200, `{"success":true,"data":{
+		"merchant_name":"Merchant QR","merchant_location":"LOMBOK TIMUR",
+		"acquirer_name":"SHOPEEPAY","qr_type":"dynamic","amount":"1159.00",
+		"fee":"12.00","total":"1171.00","amount_required":false,"qr_already_used":false
+	}}`)
+
+	preview, err := client.QrisPay.Query(context.Background(), paymenku.QrisPayQueryInput{
+		QRString: "000201...",
+	})
+	if err != nil {
+		t.Fatalf("Query: %v", err)
+	}
+	if preview.QRType != "dynamic" || preview.Fee == nil || *preview.Fee != "12.00" {
+		t.Errorf("preview = %+v", preview)
+	}
+
+	reqs := *requests
+	if len(reqs) != 1 || reqs[0].path != "/api/v1/qris/pay/query" {
+		t.Errorf("requests = %+v", reqs)
+	}
+}
+
 func TestQrisPay(t *testing.T) {
 	client, requests := newTestClient(t, 202, `{"success":true,"data":{
 		"id":"c06cd948-9e81-46e6-86e1-d9a7aa574092","reference":"INV-1",
