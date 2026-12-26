@@ -249,6 +249,8 @@ type QrisPayOrder struct {
 	Total               string  `json:"total"`
 	MerchantName        *string `json:"merchant_name"`
 	MerchantLocation    *string `json:"merchant_location"`
+	MerchantCategory    *string `json:"merchant_category"`
+	QRType              string  `json:"qr_type"`
 	PartnerReferenceNo  string  `json:"partner_reference_no"`
 	ProviderReferenceNo *string `json:"provider_reference_no"`
 	PaidAt              *string `json:"paid_at"`
@@ -269,6 +271,7 @@ type QrisPayPreview struct {
 	MerchantName     *string `json:"merchant_name"`
 	MerchantLocation *string `json:"merchant_location"`
 	AcquirerName     *string `json:"acquirer_name"`
+	MerchantCategory *string `json:"merchant_category"`
 	QRType           string  `json:"qr_type"`
 	Amount           *string `json:"amount"`
 	Fee              *string `json:"fee"`
