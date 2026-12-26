@@ -322,3 +322,48 @@ func (s *WalletService) PendingBalance(
 	}
 	return &data, nil
 }
+
+// QrisPayService menangani pembayaran QRIS milik merchant lain.
+type QrisPayService struct {
+	client *Client
+}
+
+// Pay membayar QRIS memakai saldo tersedia (hanya kunci live).
+// Respons awal berstatus processing; status final dikirim lewat callback
+// atau dibaca dengan Get.
+func (s *QrisPayService) Pay(
+	ctx context.Context,
+	input QrisPayInput,
+	opts ...RequestOption,
+) (*QrisPayOrder, error) {
+	env, err := s.client.do(ctx, http.MethodPost, "/qris/pay", nil, input, opts...)
+	if err != nil {
+		return nil, err
+	}
+
+	data, err := decodeData[QrisPayOrder](env)
+	if err != nil {
+		return nil, err
+	}
+	return &data, nil
+}
+
+// Get mengambil status order QRIS Pay.
+func (s *QrisPayService) Get(
+	ctx context.Context,
+	id string,
+	opts ...RequestOption,
+) (*QrisPayOrder, error) {
+	env, err := s.client.do(
+		ctx, http.MethodGet, "/qris/pay/"+url.PathEscape(id), nil, nil, opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	data, err := decodeData[QrisPayOrder](env)
+	if err != nil {
+		return nil, err
+	}
+	return &data, nil
+}

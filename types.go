@@ -231,3 +231,29 @@ type RefundResult struct {
 	MerchantRefundNo string  `json:"merchant_refund_no"`
 	Message          string  `json:"-"`
 }
+
+// QrisPayInput adalah permintaan membayar QRIS merchant lain.
+type QrisPayInput struct {
+	QRString    string `json:"qr_string"`
+	Amount      int64  `json:"amount,omitempty"`
+	Reference   string `json:"reference,omitempty"`
+	CallbackURL string `json:"callback_url,omitempty"`
+}
+
+// QrisPayOrder adalah order QRIS Pay.
+type QrisPayOrder struct {
+	ID                  string  `json:"id"`
+	Reference           *string `json:"reference"`
+	Status              string  `json:"status"`
+	Amount              string  `json:"amount"`
+	Fee                 string  `json:"fee"`
+	Total               string  `json:"total"`
+	MerchantName        *string `json:"merchant_name"`
+	MerchantLocation    *string `json:"merchant_location"`
+	PartnerReferenceNo  string  `json:"partner_reference_no"`
+	ProviderReferenceNo *string `json:"provider_reference_no"`
+	PaidAt              *string `json:"paid_at"`
+	FailReason          *string `json:"fail_reason"`
+	ReceiptURL          *string `json:"receipt_url"`
+	CreatedAt           string  `json:"created_at"`
+}

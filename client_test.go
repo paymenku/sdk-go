@@ -267,6 +267,45 @@ func TestPaymentLinksAndWallet(t *testing.T) {
 	}
 }
 
+func TestQrisPay(t *testing.T) {
+	client, requests := newTestClient(t, 202, `{"success":true,"data":{
+		"id":"c06cd948-9e81-46e6-86e1-d9a7aa574092","reference":"INV-1",
+		"status":"processing","amount":"1159.00","fee":"12.00","total":"1171.00",
+		"merchant_name":"Merchant QR","merchant_location":"LOMBOK TIMUR",
+		"partner_reference_no":"QT-1","provider_reference_no":"ref-1",
+		"paid_at":null,"fail_reason":null,"receipt_url":null,
+		"created_at":"2026-12-26T20:47:01+07:00"
+	}}`)
+
+	order, err := client.QrisPay.Pay(context.Background(), paymenku.QrisPayInput{
+		QRString: "000201...", Reference: "INV-1",
+	}, paymenku.WithIdempotencyKey("INV-1"))
+	if err != nil {
+		t.Fatalf("Pay: %v", err)
+	}
+	if order.Status != "processing" || order.Fee != "12.00" {
+		t.Errorf("order = %+v", order)
+	}
+
+	if _, err := client.QrisPay.Get(context.Background(), order.ID); err != nil {
+		t.Fatalf("Get: %v", err)
+	}
+
+	reqs := *requests
+	if len(reqs) != 2 {
+		t.Fatalf("requests = %d", len(reqs))
+	}
+	if reqs[0].method != http.MethodPost || reqs[0].path != "/api/v1/qris/pay" {
+		t.Errorf("req0 = %s %s", reqs[0].method, reqs[0].path)
+	}
+	if reqs[0].header.Get("Idempotency-Key") != "INV-1" {
+		t.Errorf("idempotency header = %q", reqs[0].header.Get("Idempotency-Key"))
+	}
+	if reqs[1].method != http.MethodGet || reqs[1].path != "/api/v1/qris/pay/"+order.ID {
+		t.Errorf("req1 = %s %s", reqs[1].method, reqs[1].path)
+	}
+}
+
 func TestVerifyWebhook(t *testing.T) {
 	raw := []byte(`{"event":"payment.status_updated","status":"paid"}`)
 	timestamp := "1793067181"

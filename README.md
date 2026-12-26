@@ -106,6 +106,25 @@ detail, err := client.PaymentLinks.Get(ctx, link.LinkID)
 
 Payment link hanya menerima kunci live (`sk_live_`).
 
+## QRIS Pay
+
+Membayar QRIS milik merchant lain memakai saldo tersedia. Hanya untuk kunci
+live.
+
+```go
+order, err := client.QrisPay.Pay(ctx, paymenku.QrisPayInput{
+    QRString:  "000201...",
+    Reference: "INV-1",
+}, paymenku.WithIdempotencyKey("INV-1"))
+
+status, err := client.QrisPay.Get(ctx, order.ID)
+```
+
+Fee 1% dari nominal (di bawah Rp 10.000 tanpa minimum, mulai Rp 10.000 minimum
+Rp 500), batas Rp 1.000–Rp 1.000.000 per transaksi. Respons awal berstatus
+`processing`; status final dikirim lewat callback `qris.pay.paid` /
+`qris.pay.failed` atau dibaca dengan `Get`.
+
 ## Wallet
 
 ```go

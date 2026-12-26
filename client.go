@@ -17,7 +17,7 @@ const (
 	// DefaultBaseURL adalah base URL API Paymenku.
 	DefaultBaseURL = "https://paymenku.com/api/v1"
 	// Version adalah versi SDK.
-	Version = "0.1.0"
+	Version = "0.2.0"
 )
 
 // Client adalah klien API Paymenku.
@@ -33,6 +33,7 @@ type Client struct {
 	PaymentInstructions *PaymentInstructionsService
 	PaymentLinks        *PaymentLinksService
 	Wallet              *WalletService
+	QrisPay             *QrisPayService
 }
 
 // Option mengubah konfigurasi Client.
@@ -85,6 +86,7 @@ func NewClient(apiKey string, opts ...Option) (*Client, error) {
 	client.PaymentInstructions = &PaymentInstructionsService{client: client}
 	client.PaymentLinks = &PaymentLinksService{client: client}
 	client.Wallet = &WalletService{client: client}
+	client.QrisPay = &QrisPayService{client: client}
 
 	return client, nil
 }
