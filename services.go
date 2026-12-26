@@ -328,13 +328,13 @@ type QrisPayService struct {
 	client *Client
 }
 
-// Query membaca QR tanpa memotong saldo dan tanpa membayar.
+// Query (langkah 1) membaca QR tanpa memotong saldo dan menerbitkan id.
 func (s *QrisPayService) Query(
 	ctx context.Context,
 	input QrisPayQueryInput,
 	opts ...RequestOption,
 ) (*QrisPayPreview, error) {
-	env, err := s.client.do(ctx, http.MethodPost, "/qris/pay/query", nil, input, opts...)
+	env, err := s.client.do(ctx, http.MethodPost, "/qris/query", nil, input, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -346,12 +346,12 @@ func (s *QrisPayService) Query(
 	return &data, nil
 }
 
-// Pay membayar QRIS memakai saldo tersedia (hanya kunci live).
+// Pay (langkah 2) membayar QRIS memakai id dari Query (hanya kunci live).
 // Respons awal berstatus processing; status final dikirim lewat callback
 // atau dibaca dengan Get.
 func (s *QrisPayService) Pay(
 	ctx context.Context,
-	input QrisPayInput,
+	input QrisPayPayInput,
 	opts ...RequestOption,
 ) (*QrisPayOrder, error) {
 	env, err := s.client.do(ctx, http.MethodPost, "/qris/pay", nil, input, opts...)

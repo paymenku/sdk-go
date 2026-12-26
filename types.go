@@ -232,10 +232,9 @@ type RefundResult struct {
 	Message          string  `json:"-"`
 }
 
-// QrisPayInput adalah permintaan membayar QRIS merchant lain.
-type QrisPayInput struct {
-	QRString    string `json:"qr_string"`
-	Amount      int64  `json:"amount,omitempty"`
+// QrisPayPayInput adalah permintaan membayar QRIS memakai id dari Query.
+type QrisPayPayInput struct {
+	ID          string `json:"id"`
 	Reference   string `json:"reference,omitempty"`
 	CallbackURL string `json:"callback_url,omitempty"`
 }
@@ -266,6 +265,7 @@ type QrisPayQueryInput struct {
 
 // QrisPayPreview adalah hasil baca QR sebelum membayar.
 type QrisPayPreview struct {
+	ID               *string `json:"id"`
 	MerchantName     *string `json:"merchant_name"`
 	MerchantLocation *string `json:"merchant_location"`
 	AcquirerName     *string `json:"acquirer_name"`
@@ -275,4 +275,5 @@ type QrisPayPreview struct {
 	Total            *string `json:"total"`
 	AmountRequired   bool    `json:"amount_required"`
 	QRAlreadyUsed    bool    `json:"qr_already_used"`
+	ExpiresAt        *string `json:"expires_at"`
 }

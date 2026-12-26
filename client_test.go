@@ -269,7 +269,7 @@ func TestPaymentLinksAndWallet(t *testing.T) {
 
 func TestQrisPayQuery(t *testing.T) {
 	client, requests := newTestClient(t, 200, `{"success":true,"data":{
-		"merchant_name":"Merchant QR","merchant_location":"LOMBOK TIMUR",
+		"id":"q-1","merchant_name":"Merchant QR","merchant_location":"LOMBOK TIMUR",
 		"acquirer_name":"SHOPEEPAY","qr_type":"dynamic","amount":"1159.00",
 		"fee":"12.00","total":"1171.00","amount_required":false,"qr_already_used":false
 	}}`)
@@ -280,12 +280,12 @@ func TestQrisPayQuery(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Query: %v", err)
 	}
-	if preview.QRType != "dynamic" || preview.Fee == nil || *preview.Fee != "12.00" {
+	if preview.ID == nil || *preview.ID != "q-1" || preview.Fee == nil || *preview.Fee != "12.00" {
 		t.Errorf("preview = %+v", preview)
 	}
 
 	reqs := *requests
-	if len(reqs) != 1 || reqs[0].path != "/api/v1/qris/pay/query" {
+	if len(reqs) != 1 || reqs[0].path != "/api/v1/qris/query" {
 		t.Errorf("requests = %+v", reqs)
 	}
 }
@@ -300,8 +300,8 @@ func TestQrisPay(t *testing.T) {
 		"created_at":"2026-12-26T20:47:01+07:00"
 	}}`)
 
-	order, err := client.QrisPay.Pay(context.Background(), paymenku.QrisPayInput{
-		QRString: "000201...", Reference: "INV-1",
+	order, err := client.QrisPay.Pay(context.Background(), paymenku.QrisPayPayInput{
+		ID: "c06cd948-9e81-46e6-86e1-d9a7aa574092", Reference: "INV-1",
 	}, paymenku.WithIdempotencyKey("INV-1"))
 	if err != nil {
 		t.Fatalf("Pay: %v", err)

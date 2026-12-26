@@ -112,11 +112,12 @@ Membayar QRIS milik merchant lain memakai saldo tersedia. Hanya untuk kunci
 live.
 
 ```go
-// Baca dulu tanpa membayar: detail merchant, nominal, fee, total.
+// Langkah 1: baca QR tanpa membayar -> id + detail merchant, nominal, fee, total.
 preview, err := client.QrisPay.Query(ctx, paymenku.QrisPayQueryInput{QRString: "000201..."})
 
-order, err := client.QrisPay.Pay(ctx, paymenku.QrisPayInput{
-    QRString:  "000201...",
+// Langkah 2: bayar memakai id dari Query (berlaku 15 menit, sekali pakai).
+order, err := client.QrisPay.Pay(ctx, paymenku.QrisPayPayInput{
+    ID:        *preview.ID,
     Reference: "INV-1",
 }, paymenku.WithIdempotencyKey("INV-1"))
 
